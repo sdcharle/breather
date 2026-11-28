@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="'JetBrains Mono','SF Mono',Menlo,Consolas,monospace">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#18203a" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="760">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigglow" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="760">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2540"/><stop offset="1" stop-color="#111729"/>
+    </linearGradient>
+    <linearGradient id="pcb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f2a22"/><stop offset="1" stop-color="#0b1f1a"/>
+    </linearGradient>
+    <g id="gnd">
+      <line x1="-12" y1="0" x2="12" y2="0"/>
+      <line x1="-7" y1="6" x2="7" y2="6"/>
+      <line x1="-2" y1="12" x2="2" y2="12"/>
+    </g>
+    <style>
+      .vcc  { stroke:#ff4d6d; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .gnd  { stroke:#8a93a6; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .dat  { stroke:#3ad6ff; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .mot  { stroke:#ffb020; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .part { stroke:#e6ecff; stroke-width:2.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .lbl  { fill:#e6ecff; font-size:13px; }
+      .sub  { fill:#8f9bbf; font-size:11px; }
+      .pin  { fill:#c9d3f5; font-size:11px; }
+      .pinn { fill:#6b7aa1; font-size:10px; }
+      .ref  { fill:#ffffff; font-size:13px; font-weight:700; }
+      .sck  { stroke:#3ad6ff; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .sdo  { stroke:#5be38a; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .sdi  { stroke:#c792ff; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      .rst  { stroke:#ffb020; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#0b1020"/>
+  <rect width="1200" height="760" fill="url(#grid)"/>
+  <text x="40" y="50" fill="#ffffff" font-size="30" font-weight="800" letter-spacing="6">BREATHER</text>
+  <text x="248" y="50" fill="#3ad6ff" font-size="30" font-weight="800" filter="url(#glow)">~</text>
+  <text x="40" y="74" class="sub" font-size="13">Programming the ATtiny861 with a 3.3 V FT232R (FTDI) adapter · avrdude sync bit-bang</text>
+  <text x="1160" y="50" text-anchor="end" class="sub">chip on a breadboard · battery, strip and motor not connected</text>
+  <!-- ================= FTDI ADAPTER ================= -->
+  <rect x="58" y="330" width="44" height="60" rx="4" fill="#9aa3b5" stroke="#c9d3f5" stroke-width="1.5"/>
+  <rect x="64" y="342" width="16" height="36" rx="2" fill="#4a5577"/>
+  <text x="80" y="408" text-anchor="middle" class="pinn">USB</text>
+  <rect x="100" y="220" width="200" height="280" rx="8" fill="#13265a" stroke="#3b5bb0" stroke-width="2"/>
+  <rect x="114" y="320" width="60" height="64" rx="4" fill="#0b1020" stroke="#4a5577"/>
+  <text x="144" y="356" text-anchor="middle" class="pinn" style="fill:#c9d3f5">FT232RL</text>
+  <text x="200" y="200" text-anchor="middle" class="ref" font-size="15">FTDI adapter</text>
+  <text x="200" y="216" text-anchor="middle" class="sub">jumper set to 3.3 V</text>
+  <text x="150" y="470" class="sub">FT232R only:</text>
+  <text x="150" y="485" class="sub">no CH340/CP2102</text>
+  <rect x="288" y="253" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="264" text-anchor="end" class="pin" style="fill:#5be38a">DTR</text>
+  <text x="232" y="264" text-anchor="end" class="pinn">bit 4</text>
+  <rect x="288" y="293" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="304" text-anchor="end" class="pin" style="fill:#c792ff">RXD</text>
+  <text x="232" y="304" text-anchor="end" class="pinn">bit 1</text>
+  <rect x="288" y="333" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="344" text-anchor="end" class="pin" style="fill:#3ad6ff">TXD</text>
+  <text x="232" y="344" text-anchor="end" class="pinn">bit 0</text>
+  <rect x="288" y="373" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="384" text-anchor="end" class="pin" style="fill:#ff4d6d">VCC</text>
+  <rect x="288" y="413" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="424" text-anchor="end" class="pin" style="fill:#ffb020">CTS</text>
+  <text x="232" y="424" text-anchor="end" class="pinn">bit 3</text>
+  <rect x="288" y="453" width="14" height="14" fill="#d4a94a"/>
+  <text x="280" y="464" text-anchor="end" class="pin" style="fill:#8a93a6">GND</text>
+  <!-- ================= ATtiny861 ================= -->
+  <line class="part" x1="740" y1="200" x2="760" y2="200"/>
+  <line class="part" x1="940" y1="200" x2="960" y2="200"/>
+  <line class="part" x1="740" y1="230" x2="760" y2="230"/>
+  <line class="part" x1="940" y1="230" x2="960" y2="230"/>
+  <line class="part" x1="740" y1="260" x2="760" y2="260"/>
+  <line class="part" x1="940" y1="260" x2="960" y2="260"/>
+  <line class="part" x1="740" y1="290" x2="760" y2="290"/>
+  <line class="part" x1="940" y1="290" x2="960" y2="290"/>
+  <line class="part" x1="740" y1="320" x2="760" y2="320"/>
+  <line class="part" x1="940" y1="320" x2="960" y2="320"/>
+  <line class="part" x1="740" y1="350" x2="760" y2="350"/>
+  <line class="part" x1="940" y1="350" x2="960" y2="350"/>
+  <line class="part" x1="740" y1="380" x2="760" y2="380"/>
+  <line class="part" x1="940" y1="380" x2="960" y2="380"/>
+  <line class="part" x1="740" y1="410" x2="760" y2="410"/>
+  <line class="part" x1="940" y1="410" x2="960" y2="410"/>
+  <line class="part" x1="740" y1="440" x2="760" y2="440"/>
+  <line class="part" x1="940" y1="440" x2="960" y2="440"/>
+  <line class="part" x1="740" y1="470" x2="760" y2="470"/>
+  <line class="part" x1="940" y1="470" x2="960" y2="470"/>
+  <rect x="760" y="180" width="180" height="310" rx="8" fill="url(#chip)" stroke="#6b7aa1" stroke-width="2"/>
+  <path d="M838 180 A12 12 0 0 0 862 180" fill="#0b1020" stroke="#6b7aa1" stroke-width="2"/>
+  <circle cx="773" cy="189" r="3" fill="#6b7aa1"/>
+  <text x="850" y="392" text-anchor="middle" class="ref" font-size="15">ATtiny861</text>
+  <text x="850" y="410" text-anchor="middle" class="sub">U1</text>
+  <text x="770" y="204" class="pin" style="fill:#5be38a">PB0</text>
+  <text x="748" y="194" text-anchor="middle" class="pinn">1</text>
+  <text x="770" y="234" class="pin" style="fill:#c792ff">PB1</text>
+  <text x="748" y="224" text-anchor="middle" class="pinn">2</text>
+  <text x="770" y="264" class="pin" style="fill:#3ad6ff">PB2</text>
+  <text x="748" y="254" text-anchor="middle" class="pinn">3</text>
+  <text x="770" y="294" class="pin">PB3</text>
+  <text x="748" y="284" text-anchor="middle" class="pinn">4</text>
+  <text x="770" y="324" class="pin" style="fill:#ff4d6d">VCC</text>
+  <text x="748" y="314" text-anchor="middle" class="pinn">5</text>
+  <text x="770" y="354" class="pin">GND</text>
+  <text x="748" y="344" text-anchor="middle" class="pinn">6</text>
+  <text x="770" y="384" class="pin">PB4</text>
+  <text x="748" y="374" text-anchor="middle" class="pinn">7</text>
+  <text x="770" y="414" class="pin">PB5</text>
+  <text x="748" y="404" text-anchor="middle" class="pinn">8</text>
+  <text x="770" y="444" class="pin">PB6</text>
+  <text x="748" y="434" text-anchor="middle" class="pinn">9</text>
+  <text x="770" y="474" class="pin" style="fill:#ffb020">RST</text>
+  <text x="748" y="464" text-anchor="middle" class="pinn">10</text>
+  <text x="930" y="204" text-anchor="end" class="pin">PA0</text>
+  <text x="952" y="194" text-anchor="middle" class="pinn">20</text>
+  <text x="930" y="234" text-anchor="end" class="pin">PA1</text>
+  <text x="952" y="224" text-anchor="middle" class="pinn">19</text>
+  <text x="930" y="264" text-anchor="end" class="pin">PA2</text>
+  <text x="952" y="254" text-anchor="middle" class="pinn">18</text>
+  <text x="930" y="294" text-anchor="end" class="pin">PA3</text>
+  <text x="952" y="284" text-anchor="middle" class="pinn">17</text>
+  <text x="930" y="324" text-anchor="end" class="pin">AGND</text>
+  <text x="952" y="314" text-anchor="middle" class="pinn">16</text>
+  <text x="930" y="354" text-anchor="end" class="pin" style="fill:#ff4d6d">AVCC</text>
+  <text x="952" y="344" text-anchor="middle" class="pinn">15</text>
+  <text x="930" y="384" text-anchor="end" class="pin">PA4</text>
+  <text x="952" y="374" text-anchor="middle" class="pinn">14</text>
+  <text x="930" y="414" text-anchor="end" class="pin">PA5</text>
+  <text x="952" y="404" text-anchor="middle" class="pinn">13</text>
+  <text x="930" y="444" text-anchor="end" class="pin">PA6</text>
+  <text x="952" y="434" text-anchor="middle" class="pinn">12</text>
+  <text x="930" y="474" text-anchor="end" class="pin">PA7</text>
+  <text x="952" y="464" text-anchor="middle" class="pinn">11</text>
+  <g stroke="#4a5577" stroke-width="2">
+    <path d="M730 284 l10 12 M740 284 l-10 12"/>
+    <path d="M730 374 l10 12 M740 374 l-10 12"/>
+    <path d="M730 404 l10 12 M740 404 l-10 12"/>
+    <path d="M730 434 l10 12 M740 434 l-10 12"/>
+    <path d="M960 194 l10 12 M970 194 l-10 12"/>
+    <path d="M960 224 l10 12 M970 224 l-10 12"/>
+    <path d="M960 254 l10 12 M970 254 l-10 12"/>
+    <path d="M960 284 l10 12 M970 284 l-10 12"/>
+    <path d="M960 374 l10 12 M970 374 l-10 12"/>
+    <path d="M960 404 l10 12 M970 404 l-10 12"/>
+    <path d="M960 434 l10 12 M970 434 l-10 12"/>
+    <path d="M960 464 l10 12 M970 464 l-10 12"/>
+  </g>
+  <text x="808" y="204" class="pinn">MOSI</text>
+  <text x="808" y="234" class="pinn">MISO</text>
+  <text x="808" y="264" class="pinn">SCK</text>
+  <!-- ================= WIRES ================= -->
+  <path class="sdo" d="M302 260 H400 V200 H740" filter="url(#glow)"/>
+  <path class="sdi" d="M302 300 H450 V230 H740" filter="url(#glow)"/>
+  <path class="sck" d="M302 340 H500 V260 H740" filter="url(#glow)"/>
+  <path class="vcc" d="M302 380 H550 V320 H740" filter="url(#glow)"/>
+  <path class="rst" d="M302 420 H600 V470 H635 A15 15 0 0 1 665 470 H740" filter="url(#glow)"/>
+  <path class="vcc" d="M650 320 V540 H1000 V350 H960"/>
+  <circle cx="650" cy="320" r="5" fill="#ff4d6d"/>
+  <path class="gnd" d="M302 460 H330 V470"/>
+  <use href="#gnd" x="330" y="470" class="gnd"/>
+  <path class="gnd" d="M740 350 H722 V358"/>
+  <use href="#gnd" x="722" y="358" class="gnd"/>
+  <path class="gnd" d="M960 320 H978 V326"/>
+  <use href="#gnd" x="978" y="326" class="gnd"/>
+  <path class="vcc" d="M820 540 V572"/>
+  <circle cx="820" cy="540" r="5" fill="#ff4d6d"/>
+  <line class="part" x1="804" y1="572" x2="836" y2="572"/>
+  <line class="part" x1="804" y1="582" x2="836" y2="582"/>
+  <path class="gnd" d="M820 582 V600"/>
+  <use href="#gnd" x="820" y="600" class="gnd"/>
+  <text x="846" y="576" class="ref">C1</text>
+  <text x="846" y="592" class="sub">100 nF</text>
+  <text x="560" y="193" class="sub" style="fill:#5be38a">sdo → MOSI</text>
+  <text x="560" y="223" class="sub" style="fill:#c792ff">sdi ← MISO</text>
+  <text x="560" y="253" class="sub" style="fill:#3ad6ff">sck → SCK</text>
+  <text x="600" y="313" class="sub" style="fill:#ff4d6d">+3.3 V</text>
+  <text x="676" y="490" class="sub" style="fill:#ffb020">reset → RST</text>
+  <text x="1010" y="452" class="sub" style="fill:#ff4d6d" transform="rotate(-90 1010 452)">to AVCC</text>
+  <!-- ================= LEGEND ================= -->
+  <rect x="60" y="560" width="330" height="150" rx="10" fill="#0f1630" stroke="#26304f"/>
+  <text x="78" y="586" class="ref" letter-spacing="2">FT232R → ATtiny861</text>
+  <line class="sdo" x1="80" y1="610" x2="114" y2="610"/><text x="126" y="614" class="lbl" font-size="12">DTR → pin 1  PB0 MOSI</text>
+  <line class="sdi" x1="80" y1="632" x2="114" y2="632"/><text x="126" y="636" class="lbl" font-size="12">RXD ← pin 2  PB1 MISO</text>
+  <line class="sck" x1="80" y1="654" x2="114" y2="654"/><text x="126" y="658" class="lbl" font-size="12">TXD → pin 3  PB2 SCK</text>
+  <line class="rst" x1="80" y1="676" x2="114" y2="676"/><text x="126" y="680" class="lbl" font-size="12">CTS → pin 10 PB7 RESET</text>
+  <text x="78" y="700" class="sub">VCC → 5 + 15 · GND → 6 + 16 · hop = not joined</text>
+  <rect x="430" y="630" width="730" height="80" rx="10" fill="#0f1630" stroke="#26304f"/>
+  <text x="448" y="656" class="ref" letter-spacing="2">FLASH</text>
+  <text x="448" y="680" class="lbl" font-size="12">firmware/flash-ftdi.sh check   →  signature 0x1e930d</text>
+  <text x="448" y="698" class="lbl" font-size="12">firmware/flash-ftdi.sh fuses   ·   firmware/flash-ftdi.sh flash</text>
+  <text x="40" y="740" class="sub">• Measure the adapter's VCC pin first: some "3.3 V" cables put 5 V on VCC. • Pins are bit-banged GPIO here, not serial, so TXD/RXD are not crossed.</text>
+</svg>
