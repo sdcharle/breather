@@ -23,7 +23,7 @@
 #include <Adafruit_NeoPixel.h>
 
 // ============================ CONFIG ============================
-#define NUM_LEDS       8        // LEDs on the strip (RAM: 3 bytes each, keep <= ~100)
+#define NUM_LEDS       5        // LEDs on the strip (RAM: 3 bytes each, keep <= ~100)
 #if defined(__AVR_ATtiny861__) || defined(__AVR_ATtiny461__) || defined(__AVR_ATtiny261__)
   #define CHIP_X61
   #if !defined(PIN_PA4) || !defined(PIN_PB5)

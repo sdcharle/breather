@@ -29,7 +29,7 @@ sysconf="$(dirname "$AVRDUDE")/../etc/avrdude.conf"
 conf+=(-C "+$here/ft232r6.conf")
 
 args=("${conf[@]}" -c ft232r6 -P usb -p "$PART")
-[[ -n "${SLOW:-}" ]] && args+=(-b 19200)
+[[ -n "${SLOW:-}" ]] && args+=(-B 10kHz)
 
 case "${1:-}" in
   check)
