@@ -8,7 +8,7 @@
  *
  * Board : ATtiny85 or ATtiny861(A) @ 8 MHz internal (ATTinyCore, "No bootloader").
  *         The chip is detected at compile time; just pick the right board in Tools.
- * Lib   : Adafruit NeoPixel
+ * Lib   : Adafruit NeoPixel (ATtiny85) / tinyNeoPixel, bundled with ATTinyCore (ATtiny861)
  *
  * Wiring, ATtiny85 (docs/wiring.svg):
  *   PB1 (pin 6) --[330R]--> strip DIN
@@ -19,8 +19,6 @@
  *   PB5 (pin 8)  --[1k]----> NPN base, motor on the collector side
  *   AVCC (pin 15) to VCC and AGND (pin 16) to GND: both are required.
  */
-
-#include <Adafruit_NeoPixel.h>
 
 // ============================ CONFIG ============================
 #define NUM_LEDS       5        // LEDs on the strip (RAM: 3 bytes each, keep <= ~100)
@@ -59,7 +57,19 @@
 #define LOW_B          0
 // ================================================================
 
-Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+// The ATtiny861 needs ATTinyCore's tinyNeoPixel: at 8 MHz, Adafruit_NeoPixel
+// only drives ports B/C/D/F, and on the 861 it silently writes PORTB instead of
+// PORTA, so data for PA4 comes out on PB4. tinyNeoPixel sends on the port set
+// in Tools > "tinyNeoPixel port", which must be "Port A" for PA4 (the default).
+#ifdef CHIP_X61
+  #include <tinyNeoPixel.h>
+  typedef tinyNeoPixel NeoStrip;
+#else
+  #include <Adafruit_NeoPixel.h>
+  typedef Adafruit_NeoPixel NeoStrip;
+#endif
+
+NeoStrip strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 enum Phase : uint8_t { INHALE, EXHALE };
 

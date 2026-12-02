@@ -17,6 +17,7 @@ inhale ──fill──▶ 5.5 s ─ bzz ─ exhale ◀──empty── 5.5 s �
 | `docs/wiring-861.svg` | Wiring diagram, ATtiny861 |
 | `docs/programming-ftdi.svg` | Wiring for programming with an FT232R USB-serial adapter |
 | `docs/programming-arduino.svg` | Wiring for programming with an Arduino Uno/Nano as ISP |
+| `firmware/hwtest/hwtest.ino` | Hardware test for the 861: heartbeat on pin 20, motor pulses, strip all blue. `SLOW_MODE 1` holds outputs 3 s on / 3 s off for multimeter checks |
 | `firmware/flash-ftdi.sh`, `firmware/ft232r6.conf` | Script and avrdude config for flashing with that adapter |
 | `case/` | 3D-printed enclosure (coming later) |
 
@@ -90,13 +91,14 @@ The ATtiny has no USB, so you need an ISP programmer: a USBasp, an Arduino Uno r
 1. **Arduino IDE → Preferences → Additional boards URLs:**
    `http://drazzy.com/package_drazzy.com_index.json`
    Then install **ATTinyCore** from Boards Manager.
-2. **Library Manager:** install **Adafruit NeoPixel**.
+2. **Library Manager:** install **Adafruit NeoPixel**. This is needed for the ATtiny85 only; the 861 uses tinyNeoPixel, which comes with ATTinyCore.
 3. **Tools menu:**
    - Board: `ATtiny25/45/85 (No bootloader)`, or `ATtiny261/461/861 (No bootloader)` for the 861
    - Chip: `ATtiny85`, or `ATtiny861` / `ATtiny861A`
    - Clock: `8 MHz (internal)`. NeoPixels need at least 8 MHz. The factory default is 1 MHz.
    - B.O.D.: `2.7 V`
    - millis()/micros(): `Enabled`
+   - tinyNeoPixel port: `Port A` (ATtiny861 only, and the default). The 861 build uses ATTinyCore's bundled **tinyNeoPixel** library instead of Adafruit NeoPixel, because Adafruit's 8 MHz code can't drive port A and silently sends the strip data out of the wrong pin
    - Programmer: `USBasp` or `Arduino as ISP`
 4. **Tools → Burn Bootloader**, once per chip. This doesn't install a bootloader. It sets the fuses for 8 MHz and BOD.
 5. **Sketch → Upload Using Programmer.**
@@ -226,7 +228,7 @@ All settings are `#define`s at the top of `breather.ino`:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `NUM_LEDS` | `8` | LEDs on the strip. Each LED uses 3 bytes of RAM out of 512, so stay under about 100 |
+| `NUM_LEDS` | `5` | LEDs on the strip. Each LED uses 3 bytes of RAM out of 512, so stay under about 100 |
 | `INHALE_MS` / `EXHALE_MS` | `5500` | Breath timing. Set them separately for something like 4 s in / 6 s out |
 | `COLOR_R/G/B` | `0, 60, 255` | Breath colour |
 | `BRIGHTNESS` | `80` | Overall brightness (0–255). **This setting matters most for battery life** |
