@@ -19,7 +19,8 @@ inhale ──fill──▶ 5.5 s ─ bzz ─ exhale ◀──empty── 5.5 s �
 | `docs/programming-arduino.svg` | Wiring for programming with an Arduino Uno/Nano as ISP |
 | `firmware/hwtest/hwtest.ino` | Hardware test for the 861: heartbeat on pin 20, motor pulses, strip all blue. `SLOW_MODE 1` holds outputs 3 s on / 3 s off for multimeter checks |
 | `firmware/flash-ftdi.sh`, `firmware/ft232r6.conf` | Script and avrdude config for flashing with that adapter |
-| `case/` | 3D-printed enclosure (coming later) |
+| `case/breathing_case.scad` | 3D-printed case, editable OpenSCAD source |
+| `case/breathing_case_base.stl`, `case/breathing_case_lid.stl` | Print-ready case parts |
 
 ## Parts (BOM)
 
@@ -304,12 +305,62 @@ The ATtiny measures its own VCC against an internal 1.1 V reference that's only 
 - Hot glue or Kapton tape over the motor leads. The vibration fatigues thin wires over time.
 - The motor is easier to feel if it's glued to the inside wall of the case where your hand rests, not floating loose.
 
-## Case (TODO)
+## Case
 
-A 3D-printed enclosure goes in `case/`. Things to plan for:
+`case/` holds a two-part snap-fit enclosure, the "Breathing Stone": a base and a lid that clicks onto it. It's about **98 × 42 × 32 mm**, sized for a 1S LiPo pouch cell, a small perfboard and the 5-LED strip.
 
-- Translucent or white PETG/PLA diffuser over the strip (1–1.5 mm thick, or a 0.6 mm window)
-- A pocket for the LiPo + TP4056 with the USB-C port reachable, or a 3×AA holder
-- A motor mount pressed against the wall your palm touches
-- A slide-switch cutout
-- A DIP socket on perfboard so the ATtiny can be pulled out for reprogramming, or break out the ISP pins (VCC, GND, RST, PB0, PB1, PB2) to a 6-pin header
+| File | What |
+|---|---|
+| `breathing_case.scad` | Editable source (OpenSCAD). All the measurements are variables at the top |
+| `breathing_case_base.stl` | Base, ready to print |
+| `breathing_case_lid.stl` | Lid, already flipped upside down for printing |
+
+### How it works
+
+- **Base:** a bay for the battery, with side stops, and a 34 mm electronics bay for the perfboard. A low divider with a wire notch separates them. One long side has slots for a USB-C charging port and a slide switch.
+- **Lid as a light bar:** the strip lives in the lid, not the base. Two rails on the underside of the lid form a channel. Push the strip in from below, LEDs facing up, until it clicks past small bumps. A dab of hot glue holds it for good. Ledges stop the strip 4 mm below the top. That gap blends the 5 LEDs into one smooth bar instead of 5 dots.
+- **The glow:** most of the lid top is 2.4 mm thick and stays fairly dark. Only an 85 × 10.5 mm stripe over the strip is thinned to 0.8 mm, so just that stripe lights up.
+- **Snap fit:** a low collar rises around the top of the base. Small ridges inside the lid click into grooves on the collar. Matching notches on the base and lid let you pry it open with a fingernail.
+
+### Printing
+
+- **White filament.** The thin stripe has to let the light through.
+- **0.2 mm layers, no supports.** The lid prints top-down, so its outer face comes out smooth, and its 45° edge chamfer doesn't need supports.
+- Infill barely matters, because the walls are mostly solid.
+
+### Editing
+
+**OpenSCAD** (free) is the best tool for this. The `.scad` file is a short program: change a number, render with F6, and export a new STL. It's also plain text, so changes show up in git, and Claude Code can edit it. To export each part from the command line:
+
+```sh
+openscad -D 'part="base"' -o case/breathing_case_base.stl case/breathing_case.scad
+openscad -D 'part="lid"'  -o case/breathing_case_lid.stl  case/breathing_case.scad
+```
+
+The `part` setting can be `"base"`, `"lid"` or `"both"`. `"both"` is a preview with the lid floating above the base.
+
+**Tinkercad** can import the STLs for quick changes, like cutting an extra hole or adding text. It can't open the `.scad` file, though, so those changes don't carry back to the editable source.
+
+Settings you're most likely to change:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `batt` | `[50, 34, 10]` | Battery length × width × thickness. Assumes a 103450 cell, so **measure yours** |
+| `strip_len`, `strip_w`, `strip_h` | `85`, `12.5`, `4.5` | Size of the strip in its silicone sleeve. The channel has only 0.2 mm of clearance per side, so **measure before printing** |
+| `diffuse_gap` | `4` | Gap from the LEDs to the lid top. If you still see 5 dots, raise it to 5 or 6 |
+| `skin_t` | `0.8` | Thickness of the glowing stripe. Use 0.6 for brighter, 1.0 for smoother |
+| `bead` | `0.45` | Snap ridge height. If the lid is too tight or loose, change it 0.1 at a time |
+| `usb_*`, `sw_*` | | Size and height of the USB-C and switch slots |
+| `led_mode` | `"channel"` | `"float"` switches to the earlier design, where the whole lid is thin and glows, with ripple rings inside |
+
+### Check before printing
+
+- **Battery size.** The 103450 size was guessed from a photo.
+- **Strip sleeve size.** The channel is a tight fit.
+- **Charging board.** The USB-C slot assumes a TP4056 module, with OUT+/OUT− protection. See [LiPo wiring notes](#lipo-wiring-notes).
+- **Electronics bay.** It has to fit the perfboard with the 20-pin ATtiny861 in a socket (about 25 mm long), plus the transistor, diode and capacitors.
+
+### Still to do
+
+- **Motor mount.** The case has no dedicated spot for the vibration motor. Glue it to the inside wall where your palm rests, so you can feel it. See [Assembly tips](#assembly-tips).
+- **Reprogramming access.** The chip is reached by opening the lid: either pull it from its socket, or break out the 6 ISP lines (VCC, GND, and pins 1, 2, 3, 10) to a small header on the perfboard.
