@@ -318,6 +318,7 @@ The ATtiny measures its own VCC against an internal 1.1 V reference that's only 
 ### How it works
 
 - **Base:** a bay for the battery, with side stops, and a 34 mm electronics bay for the perfboard. A low divider with a wire notch separates them. One long side has slots for a USB-C charging port and a slide switch.
+- **Motor ring:** a low ring on the floor of the electronics bay, against the long wall *without* the slots, locates the 10 mm coin motor. Glue the motor flat inside it. Your palm rests on the floor, so that's where the buzz is felt best. A gap in the ring lets the wires out toward the board.
 - **Lid as a light bar:** the strip lives in the lid, not the base. Two rails on the underside of the lid form a channel. Push the strip in from below, LEDs facing up, until it clicks past small bumps. A dab of hot glue holds it for good. Ledges stop the strip 4 mm below the top. That gap blends the 5 LEDs into one smooth bar instead of 5 dots.
 - **The glow:** most of the lid top is 2.4 mm thick and stays fairly dark. Only an 85 × 10.5 mm stripe over the strip is thinned to 0.8 mm, so just that stripe lights up.
 - **Snap fit:** a low collar rises around the top of the base. Small ridges inside the lid click into grooves on the collar. Matching notches on the base and lid let you pry it open with a fingernail.
@@ -351,6 +352,7 @@ Settings you're most likely to change:
 | `skin_t` | `0.8` | Thickness of the glowing stripe. Use 0.6 for brighter, 1.0 for smoother |
 | `bead` | `0.45` | Snap ridge height. If the lid is too tight or loose, change it 0.1 at a time |
 | `usb_*`, `sw_*` | | Size and height of the USB-C and switch slots |
+| `motor_ring`, `motor_d`, `motor_off` | `true`, `10`, `[0, 12]` | Turns the motor ring on or off, sets the motor diameter, and sets where the ring sits, measured from the middle of the electronics bay |
 | `led_mode` | `"channel"` | `"float"` switches to the earlier design, where the whole lid is thin and glows, with ripple rings inside |
 
 ### Check before printing
@@ -358,9 +360,8 @@ Settings you're most likely to change:
 - **Battery size.** The 103450 size was guessed from a photo.
 - **Strip sleeve size.** The channel is a tight fit.
 - **Charging board.** The USB-C slot assumes a TP4056 module, with OUT+/OUT− protection. See [LiPo wiring notes](#lipo-wiring-notes).
-- **Electronics bay.** It has to fit the perfboard with the 20-pin ATtiny861 in a socket (about 25 mm long), plus the transistor, diode and capacitors.
+- **Electronics bay.** It has to fit the perfboard with the 20-pin ATtiny861 in a socket (about 25 mm long), plus the transistor, diode and capacitors. The motor ring takes a 13 mm band along one side of the bay, leaving about 24 mm of width for the board.
 
 ### Still to do
 
-- **Motor mount.** The case has no dedicated spot for the vibration motor. Glue it to the inside wall where your palm rests, so you can feel it. See [Assembly tips](#assembly-tips).
 - **Reprogramming access.** The chip is reached by opening the lid: either pull it from its socket, or break out the 6 ISP lines (VCC, GND, and pins 1, 2, 3, 10) to a small header on the perfboard.

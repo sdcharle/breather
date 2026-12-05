@@ -1,8 +1,10 @@
 // =====================================================================
 //  "Breathing Stone" case  -  2-part snap-fit enclosure
 //  For: LiPo pouch cell (~103450: 50 x 34 x 10 mm) + small perfboard
-//       + WS2812 strip (5 LEDs, in silicone sleeve) floating under a
-//       thin white lid so the light glows through.
+//       + WS2812 strip (5 LEDs, in silicone sleeve) clipped into a
+//       light-bar channel in the lid ("channel" mode, default), or floating
+//       under a fully thin lid ("float" mode)
+//       + 10 mm coin vibration motor on the base floor.
 //
 //  Render one part at a time:
 //     openscad -D 'part="base"' -o base.stl breathing_case.scad
@@ -31,6 +33,12 @@ ripples       = (led_mode == "float");  // "breath ripple" ribs inside lid
 
 usb_w = 10;  usb_h = 4.5;  usb_z = 5;    // USB-C charge port slot (on long side)
 sw_w  = 9;   sw_h  = 4.2;  sw_z  = 5;    // slide switch slot      (on long side)
+
+motor_ring   = true;      // locating ring for the coin motor on the base floor
+motor_d      = 10;        // coin motor diameter
+motor_ring_h = 1.2;       // ring height (motor is glued inside it)
+motor_off    = [0, 12];   // ring centre, offset from the middle of the electronics
+                          // bay: +y = the long wall WITHOUT the USB/switch slots
 
 // ---------- structure ----------
 floor_t   = 1.6;
@@ -99,6 +107,9 @@ module base() {
         translate([divider_x, -in_W/2, floor_t - 0.01]) cube([1.2, in_W, 8]);
         translate([divider_x - 1, -5, floor_t + 3]) cube([4, 10, 10]);
     }
+    // coin motor locating ring on the floor (glue the motor flat inside it)
+    if (motor_ring) motor_ring();
+
     // battery side stops
     for (s = [-1, 1])
         translate([-in_L/2 + post_d + batt[0]/2 + 1, s*(batt[1]/2 + 1.4), floor_t + 2.5 - 0.01])
@@ -114,6 +125,17 @@ module base() {
                 cube([post_d, strip_w + 3.2, strip_z - floor_t + strip_h*0.75]);
             translate([-post_d, -strip_w/2, strip_z]) cube([post_d*2, strip_w, 20]);
         }
+}
+
+module motor_ring() {
+    ex = (divider_x + in_L/2) / 2;      // electronics bay centre, same as the slots
+    translate([ex + motor_off[0], motor_off[1], floor_t - 0.01])
+    difference() {
+        cylinder(d = motor_d + 0.4 + 2*1.0, h = motor_ring_h + 0.01);
+        translate([0, 0, -1]) cylinder(d = motor_d + 0.4, h = motor_ring_h + 2);
+        // wire exit toward the board (-y)
+        translate([-1.75, -motor_d, -1]) cube([3.5, motor_d, motor_ring_h + 2]);
+    }
 }
 
 module slot(w, h) {
