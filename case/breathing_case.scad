@@ -4,7 +4,8 @@
 //       + WS2812 strip (5 LEDs, in silicone sleeve) clipped into a
 //       light-bar channel in the lid ("channel" mode, default), or floating
 //       under a fully thin lid ("float" mode)
-//       + 10 mm coin vibration motor on the base floor.
+//       + 10 mm coin vibration motor on the base floor, under the PCB
+//       + main PCB (pcb/breather.kicad_pcb) on 4 corner posts.
 //
 //  Render one part at a time:
 //     openscad -D 'part="base"' -o base.stl breathing_case.scad
@@ -14,11 +15,19 @@
 //  All dimensions in mm. Measure your parts and tweak the block below.
 // =====================================================================
 
-part = "both";
+part = "lid"; // or base or both
 
 // ---------- things you will most likely edit ----------
 batt          = [50, 34, 10];   // battery L x W x H (measure yours!)
-elec_bay_len  = 34;             // length of electronics bay next to battery
+
+// Main PCB (pcb/breather.kicad_pcb). It sits in the electronics bay on 4 corner
+// posts, its USB/switch edge flush against the -y long wall.
+pcb           = [53, 36, 1.6];  // board L x W x thickness
+pcb_standoff  = 4;              // board underside above the floor (motor fits beneath)
+pcb_gap_x     = 0.5;            // gap between battery divider and the board
+pcb_end_gap   = 0.8;            // gap at the far end; post_d (3) is added on top, so 3.8 total,
+                                // which the board's r=3 corners need to clear the case's r=6.8 ones
+elec_bay_len  = pcb_gap_x + pcb[0] + pcb_end_gap;   // length of electronics bay
 inner_h       = 16;             // usable depth of base cavity
 strip_w       = 12.5;           // LED strip sleeve width
 strip_h       = 4.5;            // LED strip sleeve thickness
@@ -31,14 +40,20 @@ skin_t        = 0.8;            // channel mode: thickness of glowing stripe
 lid_top_t     = (led_mode == "channel") ? 2.4 : 0.8;  // lid top (thick = stays darker)
 ripples       = (led_mode == "float");  // "breath ripple" ribs inside lid
 
-usb_w = 10;  usb_h = 4.5;  usb_z = 5;    // USB-C charge port slot (on long side)
-sw_w  = 9;   sw_h  = 4.2;  sw_z  = 5;    // slide switch slot      (on long side)
+// Slots in the -y wall, positioned from the PCB layout (board coords, mm from its
+// top-left; the USB/switch edge is the board's bottom edge).
+usb_pcb_x = 9.5;    // USB-C centre: middle of the TP4056 module
+sw_pcb_x  = 42.5;   // switch lever centre (travel 40.5..44.5)
+usb_w = 10.5; usb_h = 5;   usb_z = pcb_standoff + pcb[2] + 3.8;  // z above floor: foam tape + module PCB + half the USB-C shell
+sw_w  = 9;    sw_h  = 4.2; sw_z  = pcb_standoff + pcb[2] + 2.0;  // lever centre ~2 mm above the PCB
+usb_recess = [13.5, 7.5, 1.4];   // outside pocket round the USB-C slot so a cable's overmold
+                                 // gets close enough to seat fully (w, h, depth into the wall)
 
 motor_ring   = true;      // locating ring for the coin motor on the base floor
 motor_d      = 10;        // coin motor diameter
 motor_ring_h = 1.2;       // ring height (motor is glued inside it)
-motor_off    = [0, 12];   // ring centre, offset from the middle of the electronics
-                          // bay: +y = the long wall WITHOUT the USB/switch slots
+motor_pcb    = [9.5, 21.5]; // ring centre in PCB coords: under the TP4056 module,
+                            // where the board's underside has no pins
 
 // ---------- structure ----------
 floor_t   = 1.6;
@@ -55,12 +70,14 @@ $fn = 64;
 
 // ---------- derived ----------
 in_L  = post_d + batt[0] + 2 + 1.2 + elec_bay_len + post_d;
-in_W  = max(batt[1] + 4, strip_w + 10);
+in_W  = max(batt[1] + 4, strip_w + 10, pcb[1] + 2);
 out_L = in_L + 2*wall_t;
 out_W = in_W + 2*wall_t;
 base_h = floor_t + inner_h;
 lid_h  = lid_clear + lid_top_t;
 divider_x = -in_L/2 + post_d + batt[0] + 2;   // battery bay / electronics bay split
+pcb_x0    = divider_x + 1.2 + pcb_gap_x;      // case x of the board's left edge
+function pcb2case(b) = [pcb_x0 + b[0], -in_W/2 + pcb[1] - b[1]];   // board (x,y) -> case (x,y)
 
 module rr(L, W, r) {               // rounded rectangle, centered
     rr_ = min(r, min(L, W)/2 - 0.01);
@@ -93,10 +110,11 @@ module base() {
                 rotate([0, 90, 0])
                     linear_extrude(in_L*0.6, center = true)
                         polygon([[-1.0, 0], [0, -s*bead*1.3], [1.0, 0], [1.0, s*1], [-1.0, s*1]]);
-        // USB + switch slots in the -Y long wall at the electronics bay
-        ex = (divider_x + in_L/2) / 2;
-        translate([ex - 7, -out_W/2, floor_t + usb_z]) slot(usb_w, usb_h);
-        translate([ex + 9, -out_W/2, floor_t + sw_z])  slot(sw_w,  sw_h);
+        // USB + switch slots in the -Y long wall, lined up with the PCB
+        translate([pcb_x0 + usb_pcb_x, -out_W/2, floor_t + usb_z]) slot(usb_w, usb_h);
+        translate([pcb_x0 + usb_pcb_x, -out_W/2, floor_t + usb_z])
+            slot(usb_recess[0], usb_recess[1], usb_recess[2]*2);       // outside recess
+        translate([pcb_x0 + sw_pcb_x,  -out_W/2, floor_t + sw_z])  slot(sw_w,  sw_h);
         // pry notch on short end of collar
         translate([out_L/2 - lid_wall - fit_clear - collar_t/2, 0, base_h + collar_h])
             cube([3, 8, 3], center = true);
@@ -109,6 +127,12 @@ module base() {
     }
     // coin motor locating ring on the floor (glue the motor flat inside it)
     if (motor_ring) motor_ring();
+
+    // PCB support posts at the board corners (clear of pins on the underside)
+    for (b = [[1.1, 1.1], [1.1, pcb[1] - 1.5], [pcb[0] - 2.5, 3.0], [pcb[0] - 2.5, pcb[1] - 3.0]]) {
+        c = pcb2case(b);
+        translate([c[0] - 1, c[1] - 1, floor_t - 0.01]) cube([2, 2, pcb_standoff + 0.01]);
+    }
 
     // battery side stops
     for (s = [-1, 1])
@@ -128,20 +152,20 @@ module base() {
 }
 
 module motor_ring() {
-    ex = (divider_x + in_L/2) / 2;      // electronics bay centre, same as the slots
-    translate([ex + motor_off[0], motor_off[1], floor_t - 0.01])
+    c = pcb2case(motor_pcb);
+    translate([c[0], c[1], floor_t - 0.01])
     difference() {
         cylinder(d = motor_d + 0.4 + 2*1.0, h = motor_ring_h + 0.01);
         translate([0, 0, -1]) cylinder(d = motor_d + 0.4, h = motor_ring_h + 2);
-        // wire exit toward the board (-y)
-        translate([-1.75, -motor_d, -1]) cube([3.5, motor_d, motor_ring_h + 2]);
+        // wire exit toward +x (the motor pads are at the far end of the board)
+        translate([0, -1.75, -1]) cube([motor_d, 3.5, motor_ring_h + 2]);
     }
 }
 
-module slot(w, h) {
+module slot(w, h, depth = wall_t*3) {   // rounded slot through (or into) the -y wall
     rotate([90, 0, 0])
     hull() for (dx = [-(w - h)/2, (w - h)/2])
-        translate([dx, 0, 0]) cylinder(d = h, h = wall_t*3, center = true);
+        translate([dx, 0, 0]) cylinder(d = h, h = depth, center = true);
 }
 
 // ================= LID (modelled upright: open edge at z=0) =================
@@ -215,6 +239,11 @@ module led_channel() {
 // ================= output =================
 if (part == "base") base();
 else if (part == "lid") translate([0,0,lid_h]) rotate([180,0,0]) lid();   // print top-down
-else { base(); color("white", 0.6) translate([0,0,base_h + 15]) lid(); }
+else {
+    base();
+    color("white", 0.6) translate([0,0,base_h + 15]) lid();
+    // preview only: the PCB on its posts
+    color("green", 0.5) translate([pcb_x0, -in_W/2, floor_t + pcb_standoff]) cube([pcb[0], pcb[1], pcb[2]]);
+}
 
 echo(str("Outer size: ", out_L, " x ", out_W, " x ", base_h + lid_h, " mm"));
